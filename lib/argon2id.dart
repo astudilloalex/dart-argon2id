@@ -14,7 +14,12 @@ import 'package:argon2id/src/phc.dart';
 /// Computation is synchronous. The `parallelism` argument on each operation
 /// selects the number of algorithmic lanes, which are processed sequentially.
 abstract final class Argon2id {
-  static const _memory = 19 * 1024, _iterations = 2, _lanes = 1, _length = 32;
+  const Argon2id._();
+
+  static const _memory = 19 * 1024;
+  static const _iterations = 2;
+  static const _lanes = 1;
+  static const _length = 32;
 
   /// Hashes the UTF-8 encoding of [password] and returns a PHC string.
   ///
@@ -124,7 +129,13 @@ abstract final class Argon2id {
     int hashLength = _length,
     int maxEncodedLength = 4096,
   }) {
-    validateParameters(memoryKiB, iterations, parallelism, hashLength);
+    final error = parameterError(
+      memoryKiB,
+      iterations,
+      parallelism,
+      hashLength,
+    );
+    if (error != null) throw error;
     final hash = PhcHash.parse(encoded, maxEncodedLength);
     return hash.memoryKiB != memoryKiB ||
         hash.iterations != iterations ||

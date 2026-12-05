@@ -1,27 +1,36 @@
 // Port of PHC Argon2 (20190702), src/core.c, src/ref.c and blamka-round-ref.h.
 import 'dart:typed_data';
 
-import 'blake2b.dart';
+import 'package:argon2id/src/blake2b.dart';
 
 const _uint32Max = 0xffffffff;
 const _uint32Base = 0x100000000;
 const _blockWords = 256; // A 1 KiB block, stored as low/high uint32 pairs.
 
-void validateParameters(
+RangeError? parameterError(
   int memoryKiB,
   int iterations,
   int parallelism,
-  int hashLength,
-) {
-  RangeError.checkValueInInterval(parallelism, 1, 0xffffff, 'parallelism');
-  RangeError.checkValueInInterval(
-    memoryKiB,
-    8 * parallelism,
-    _uint32Max,
-    'memoryKiB',
-  );
-  RangeError.checkValueInInterval(iterations, 1, _uint32Max, 'iterations');
-  RangeError.checkValueInInterval(hashLength, 4, _uint32Max, 'hashLength');
+  int hashLength, {
+  int? saltLength,
+}) {
+  if (parallelism < 1 || parallelism > 0xffffff) {
+    return RangeError.range(parallelism, 1, 0xffffff, 'parallelism');
+  }
+  final minMemory = 8 * parallelism;
+  if (memoryKiB < minMemory || memoryKiB > _uint32Max) {
+    return RangeError.range(memoryKiB, minMemory, _uint32Max, 'memoryKiB');
+  }
+  if (iterations < 1 || iterations > _uint32Max) {
+    return RangeError.range(iterations, 1, _uint32Max, 'iterations');
+  }
+  if (hashLength < 4 || hashLength > _uint32Max) {
+    return RangeError.range(hashLength, 4, _uint32Max, 'hashLength');
+  }
+  if (saltLength != null && (saltLength < 8 || saltLength > _uint32Max)) {
+    return RangeError.range(saltLength, 8, _uint32Max, 'salt.length');
+  }
+  return null;
 }
 
 Uint8List deriveArgon2id(
@@ -34,8 +43,14 @@ Uint8List deriveArgon2id(
   int parallelism,
   int hashLength,
 ) {
-  validateParameters(memoryKiB, iterations, parallelism, hashLength);
-  RangeError.checkValueInInterval(salt.length, 8, _uint32Max, 'salt.length');
+  final error = parameterError(
+    memoryKiB,
+    iterations,
+    parallelism,
+    hashLength,
+    saltLength: salt.length,
+  );
+  if (error != null) throw error;
   final inputs = [password, salt, secret, associatedData];
   var preimageLength = 40; // Six parameter words and four length prefixes.
   for (final input in inputs) {

@@ -31,7 +31,7 @@ class PhcHash {
   static final _costs = RegExp(
     r'^m=([1-9][0-9]{0,9}),t=([1-9][0-9]{0,9}),p=([1-9][0-9]{0,7})$',
   );
-  static final _invalidBase64 = RegExp(r'[^A-Za-z0-9+/]');
+  static final _invalidBase64 = RegExp('[^A-Za-z0-9+/]');
 
   static String _base64(Uint8List bytes) =>
       base64.encode(bytes).replaceAll('=', '');
@@ -47,7 +47,7 @@ class PhcHash {
     return bytes;
   }
 
-  static PhcHash parse(String encoded, int maxEncodedLength) {
+  factory PhcHash.parse(String encoded, int maxEncodedLength) {
     if (encoded.length > maxEncodedLength) {
       throw const FormatException('PHC string exceeds length limit');
     }
@@ -67,15 +67,14 @@ class PhcHash {
     final lanes = int.parse(match[3]!);
     final salt = _decode(fields[4]);
     final tag = _decode(fields[5]);
-    try {
-      RangeError.checkValueInInterval(
-        salt.length,
-        8,
-        0xffffffff,
-        'salt.length',
-      );
-      validateParameters(memory, passes, lanes, tag.length);
-    } on RangeError {
+    final error = parameterError(
+      memory,
+      passes,
+      lanes,
+      tag.length,
+      saltLength: salt.length,
+    );
+    if (error != null) {
       throw const FormatException('Invalid Argon2id parameters');
     }
     return PhcHash(memory, passes, lanes, salt, tag);

@@ -19,7 +19,6 @@ void main() {
       memoryKiB: 32,
       iterations: 3,
       parallelism: 4,
-      hashLength: 32,
     );
     expect(
       hex(tag),
@@ -42,7 +41,6 @@ void main() {
         'password',
         salt: utf8.encode('somesalt'),
         memoryKiB: 256,
-        iterations: 2,
         parallelism: lanes,
       );
       expect(actual, expected);
@@ -145,7 +143,8 @@ void main() {
   );
 
   test('rejects invalid derivation parameters before allocation', () {
-    final empty = Uint8List(0), salt = Uint8List(8);
+    final empty = Uint8List(0);
+    final salt = Uint8List(8);
     for (final (m, t, p, length) in [
       (7, 1, 1, 4),
       (8, 1, 2, 4),
@@ -200,12 +199,7 @@ void main() {
   });
 
   test('verification ceilings are independent and adjustable', () {
-    final phc = Argon2id.hashPassword(
-      'pw',
-      memoryKiB: 16,
-      iterations: 2,
-      parallelism: 2,
-    );
+    final phc = Argon2id.hashPassword('pw', memoryKiB: 16, parallelism: 2);
     expect(
       () => Argon2id.verifyPassword('pw', phc, maxMemoryKiB: 15),
       throwsFormatException,
