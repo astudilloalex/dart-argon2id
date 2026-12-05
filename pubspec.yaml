@@ -1,6 +1,6 @@
 name: argon2id
 description: Pure Dart Argon2id password hashing and key derivation with PHC strings, configurable costs, optional secret and associated data.
-version: 0.1.0
+version: 1.0.0
 repository: https://github.com/astudilloalex/dart-argon2id
 topics:
   - argon2
