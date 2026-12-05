@@ -1,0 +1,6 @@
+.dart_tool/
+.pub/
+build/
+coverage/
+doc/api/
+pubspec.lock
