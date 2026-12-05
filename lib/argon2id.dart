@@ -6,8 +6,8 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'src/argon2id_core.dart';
-import 'src/phc.dart';
+import 'package:argon2id/src/argon2id_core.dart';
+import 'package:argon2id/src/phc.dart';
 
 /// Argon2id password hashing and key derivation (RFC 9106).
 ///

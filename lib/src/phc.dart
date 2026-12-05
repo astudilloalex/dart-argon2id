@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'argon2id_core.dart';
+import 'package:argon2id/src/argon2id_core.dart';
 
 class PhcHash {
   const PhcHash(
@@ -13,8 +13,11 @@ class PhcHash {
     this.tag,
   );
 
-  final int memoryKiB, iterations, parallelism;
-  final Uint8List salt, tag;
+  final int memoryKiB;
+  final int iterations;
+  final int parallelism;
+  final Uint8List salt;
+  final Uint8List tag;
 
   String encode() => [
     '',
